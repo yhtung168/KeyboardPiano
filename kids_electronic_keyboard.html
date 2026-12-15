@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>歡樂小小電子琴｜兒童彩虹鋼琴 &amp; 三個八度大鍵盤</title>
+  <style>
+    :root {
+      --bg-cream: #FFF9F0;
+      --card-bg: #FFFFFF;
+      --text-main: #2D3142;
+      --text-sub: #5C6274;
+      --pink-accent: #FF595E;
+      --orange-accent: #FF924C;
+      --yellow-accent: #FFCA3A;
+      --green-accent: #52B788;
+      --cyan-accent: #00BBF9;
+      --blue-accent: #4361EE;
+      --purple-accent: #9B5DE5;
+      --magenta-accent: #F15BB5;
+      --shadow-soft: 0 8px 22px rgba(45, 49, 66, 0.08);
+      --shadow-btn: 0 4px 0 rgba(0, 0, 0, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-cream);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 12px 12px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* 頂部標題與全域音色列 */
+    .header-card {
+      background: linear-gradient(135deg, #FFFDF9 0%, #FFF3E0 100%);
+      border: 3px solid #FFE0B2;
+      border-radius: 24px;
+      padding: 16px 16px 14px;
+      box-shadow: var(--shadow-soft);
+      text-align: center;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #E65100;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .app-subtitle {
+      margin: 4px 0 12px;
+      font-size: 0.9rem;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .tone-bar-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .current-tone-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF0F3;
+      color: #C9184A;
+      border: 2px solid #FFB3C1;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .tone-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .tone-btn {
+      border: 2px solid #E2E8F0;
+      background: #FFFFFF;
+      color: var(--text-main);
+      border-radius: 16px;
+      padding: 8px 13px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 0 #CBD5E1;
+      transition: transform 0.08s ease, background 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .tone-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #CBD5E1;
+    }
+
+    .tone-btn.active {
+      background: linear-gradient(135deg, #FFCA3A 0%, #FF924C 100%);
+      color: #FFFFFF;
+      border-color: #F77F00;
+      box-shadow: 0 3px 0 #D66800;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    /* 區塊通用卡片樣式 */
+    .section-card {
+      background: var(--card-bg);
+      border-radius: 26px;
+      padding: 16px;
+      box-shadow: var(--shadow-soft);
+      border: 3px solid #F1F5F9;
+    }
+
+    .section-card.mini-section {
+      border-color: #FFD6E0;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF8FA 100%);
+    }
+
+    .section-card.grand-section {
+      border-color: #C7D2FE;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F5F7FF 100%);
+    }
+
+    .section-card.studio-section {
+      border-color: #FDE68A;
+      background: linear-gradient(180deg, #FFFDF7 0%, #FEF3C7 100%);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-section .section-title {
+      color: #D90429;
+    }
+
+    .grand-section .section-title {
+      color: #3730A3;
+    }
+
+    .studio-section .section-title {
+      color: #B45309;
+    }
+
+    .progress-pill {
+      background: #FEF08A;
+      color: #854D0E;
+      border: 2px solid #FACC15;
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 0.85rem;
+      font-weight: 900;
+    }
+
+    .grand-section .progress-pill {
+      background: #E0E7FF;
+      color: #3730A3;
+      border-color: #A5B4FC;
+    }
+
+    /* 歌曲選擇按鈕列 */
+    .song-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .song-btn {
+      border: 2px solid #E2E8F0;
+      background: #F8FAFC;
+      color: #334155;
+      border-radius: 14px;
+      padding: 7px 12px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.12s ease;
+    }
+
+    .mini-section .song-btn.active {
+      background: #FF595E;
+      color: #FFFFFF;
+      border-color: #D90429;
+      box-shadow: 0 3px 0 #9B001D;
+    }
+
+    .grand-section .song-btn.active {
+      background: #4361EE;
+      color: #FFFFFF;
+      border-color: #3730A3;
+      box-shadow: 0 3px 0 #1E1B4B;
+    }
+
+    /* 播放控制列 */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ctrl-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #FFFFFF;
+      box-shadow: var(--shadow-btn);
+      touch-action: manipulation;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .ctrl-btn:active {
+      transform: translateY(2px);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-play {
+      background: linear-gradient(135deg, #2EC4B6 0%, #1B9AAA 100%);
+    }
+
+    .btn-follow {
+      background: linear-gradient(135deg, #FFB703 0%, #FB8500 100%);
+    }
+
+    .btn-stop {
+      background: linear-gradient(135deg, #FF595E 0%, #D90429 100%);
+    }
+
+    .btn-speed {
+      background: #F1F5F9;
+      color: #334155;
+      border: 2px solid #CBD5E1;
+      box-shadow: 0 3px 0 #CBD5E1;
+    }
+
+    .btn-touch-mode {
+      background: #EEF2FF;
+      color: #3730A3;
+      border: 2px solid #C7D2FE;
+      box-shadow: 0 3px 0 #A5B4FC;
+    }
+
+    .ctrl-btn.is-running {
+      outline: 3px solid #FEF08A;
+      animation: pulseGlow 1.1s infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      from { transform: scale(1); }
+      to { transform: scale(1.03); }
+    }
+
+    /* 提示訊息框 */
+    .status-banner {
+      background: #FFFBEB;
+      border: 2px dashed #FCD34D;
+      border-radius: 16px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #92400E;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .grand-section .status-banner {
+      background: #EEF2FF;
+      border-color: #A5B4FC;
+      color: #312E81;
+    }
+
+    /* 橫向音符提示列（小鍵盤與大鍵盤共用樣式） */
+    .note-strip-box {
+      background: #FFFFFF;
+      border: 2px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .note-strip-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #475569;
+    }
+
+    .note-strip-scroll {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 2px 6px;
+      scrollbar-width: thin;
+      scroll-behavior: smooth;
+    }
+
+    .note-chip {
+      flex: 0 0 auto;
+      min-width: 46px;
+      padding: 5px 7px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      opacity: 0.72;
+      transition: transform 0.12s ease, opacity 0.12s ease, border-color 0.12s ease;
+    }
+
+    .note-chip.done {
+      opacity: 0.36;
+      background: #F1F5F9;
+    }
+
+    .note-chip.current {
+      opacity: 1;
+      background: #FFFBEB;
+      border-color: #F59E0B;
+      transform: scale(1.1);
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+    }
+
+    .note-chip-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 999px;
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      font-weight: 900;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+    }
+
+    .note-chip-pitch {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    /* 第一區：1個八度兒童彩虹小鍵盤 */
+    .mini-cabinet {
+      background: linear-gradient(180deg, #FF758F 0%, #FF4D6D 100%);
+      border-radius: 22px;
+      padding: 12px 10px 14px;
+      box-shadow: inset 0 3px 8px rgba(255, 255, 255, 0.35), 0 6px 0 #C9184A;
+    }
+
+    .mini-cabinet-label {
+      text-align: center;
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .mini-keyboard {
+      position: relative;
+      width: 100%;
+      height: 196px;
+      display: flex;
+      gap: 4px;
+      touch-action: none;
+    }
+
+    .mini-white-key {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 85%, #E2E8F0 100%);
+      border: 2px solid #CBD5E1;
+      border-bottom-width: 6px;
+      border-radius: 10px 10px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 10px;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.06s ease, background 0.08s ease;
+    }
+
+    .mini-white-key.active {
+      transform: translateY(4px);
+      border-bottom-width: 2px;
+      background: #FEF9C3;
+    }
+
+    .mini-white-key.target-hint {
+      background: linear-gradient(180deg, #FEF08A 0%, #FDE047 100%);
+      border-color: #F59E0B;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.95);
+    }
+
+    .mini-white-key.target-hint::before {
+      content: "★";
+      position: absolute;
+      top: 56%;
+      font-size: 1.25rem;
+      color: #D97706;
+      animation: starBounce 0.65s infinite alternate;
+    }
+
+    .mini-black-key {
+      position: absolute;
+      top: 0;
+      width: 8.2%;
+      height: 56%;
+      background: linear-gradient(180deg, #334155 0%, #1E293B 85%, #0F172A 100%);
+      border: 2px solid #0F172A;
+      border-bottom-width: 5px;
+      border-radius: 0 0 10px 10px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 7px;
+      color: #F8FAFC;
+      font-size: 0.65rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.06s ease, background 0.08s ease;
+    }
+
+    .mini-black-key.active {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+      background: #475569;
+    }
+
+    .mini-black-key.target-hint {
+      background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%);
+      border-color: #FEF08A;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.95);
+    }
+
+    .solfege-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+    }
+
+    .pitch-label {
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: #475569;
+    }
+
+    /* 第二區：進階三個八度直立大鋼琴 (C3 - C6 共37鍵) */
+    .grand-cabinet {
+      background: linear-gradient(180deg, #4361EE 0%, #3A0CA3 100%);
+      border-radius: 24px;
+      padding: 10px 10px 14px;
+      box-shadow: inset 0 3px 10px rgba(255, 255, 255, 0.25), 0 7px 0 #240046;
+      position: relative;
+    }
+
+    /* 琴框內部最上方 Sticky 橫向音符提示列 */
+    .grand-sticky-prompt {
+      position: sticky;
+      top: 6px;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.97);
+      border: 2.5px solid #93C5FD;
+      border-radius: 16px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+    }
+
+    .grand-cabinet-label {
+      text-align: center;
+      color: #E0E7FF;
+      font-size: 0.76rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+    }
+
+    .grand-keyboard {
+      position: relative;
+      width: 100%;
+      height: 1056px; /* 22 white keys * 48px */
+      background: #1E1B4B;
+      border-radius: 16px;
+      padding: 0;
+      overflow: hidden;
+      border: 3px solid #312E81;
+      touch-action: pan-y;
+    }
+
+    .grand-keyboard.glide-mode {
+      touch-action: none;
+    }
+
+    .grand-white-key {
+      position: relative;
+      width: 100%;
+      height: 48px;
+      background: linear-gradient(90deg, #FFFFFF 0%, #F8FAFC 82%, #E2E8F0 100%);
+      border-bottom: 2px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding-left: 12px;
+      gap: 10px;
+      cursor: pointer;
+      transition: background 0.08s ease, transform 0.05s ease;
+    }
+
+    .grand-white-key:last-of-type {
+      border-bottom: none;
+    }
+
+    .grand-white-key.active {
+      background: linear-gradient(90deg, #FEF9C3 0%, #FDE047 100%);
+      transform: translateX(3px);
+    }
+
+    .grand-white-key.target-hint {
+      background: linear-gradient(90deg, #FEF08A 0%, #FACC15 100%);
+      box-shadow: inset 0 0 0 3px #EA580C;
+    }
+
+    .grand-white-key.target-hint::after {
+      content: "★ 按這裡";
+      position: absolute;
+      left: 158px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #B45309;
+      background: #FFFBEB;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1.5px solid #F59E0B;
+      animation: starBounce 0.6s infinite alternate;
+      pointer-events: none;
+    }
+
+    .octave-tag {
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #E0E7FF;
+      color: #3730A3;
+      border: 1px solid #C7D2FE;
+    }
+
+    .grand-black-key {
+      position: absolute;
+      right: 8px;
+      width: 44%;
+      height: 32px;
+      background: linear-gradient(90deg, #334155 0%, #1E293B 45%, #0F172A 100%);
+      border: 2px solid #020617;
+      border-left-width: 5px;
+      border-radius: 10px 4px 4px 10px;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      color: #F8FAFC;
+      font-size: 0.76rem;
+      font-weight: 800;
+      box-shadow: -3px 3px 6px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      transition: background 0.08s ease, transform 0.05s ease;
+    }
+
+    .grand-black-key.active {
+      background: linear-gradient(90deg, #64748B 0%, #334155 100%);
+      transform: translateX(3px);
+    }
+
+    .grand-black-key.target-hint {
+      background: linear-gradient(90deg, #F59E0B 0%, #D97706 100%);
+      border-color: #FEF08A;
+      color: #FFFFFF;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.95);
+    }
+
+    @keyframes starBounce {
+      from { transform: scale(0.95); }
+      to { transform: scale(1.08); }
+    }
+
+    /* 第三區：小小作曲家錄音室（位於大鍵盤下方） */
+    .studio-status-box {
+      background: #FFFFFF;
+      border: 2px solid #FCD34D;
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #78350F;
+    }
+
+    .rec-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #94A3B8;
+      margin-right: 6px;
+    }
+
+    .rec-dot.recording {
+      background: #EF4444;
+      box-shadow: 0 0 10px #EF4444;
+      animation: blinkRec 0.7s infinite alternate;
+    }
+
+    @keyframes blinkRec {
+      from { opacity: 1; }
+      to { opacity: 0.25; }
+    }
+
+    .studio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-record {
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+    }
+
+    .btn-playback {
+      background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+    }
+
+    .btn-clear {
+      background: #F1F5F9;
+      color: #475569;
+      border: 2px solid #CBD5E1;
+      box-shadow: 0 3px 0 #CBD5E1;
+    }
+
+    /* 飄浮音符與星星粒子特效 */
+    .floating-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 1.35rem;
+      font-weight: 900;
+      animation: floatUpFade 0.85s ease-out forwards;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    @keyframes floatUpFade {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(0.85);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -62px) scale(1.3);
+      }
+    }
+
+    @media (min-width: 720px) {
+      .mini-keyboard {
+        height: 230px;
+      }
+      .solfege-badge {
+        width: 34px;
+        height: 34px;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 一、頂部標題與全域音色切換列 -->
+    <header class="header-card">
+      <h1 class="app-title">🎹 歡樂小小電子琴</h1>
+      <p class="app-subtitle">專為 4–6 歲兒童設計・彩虹唱名鋼琴 × 三個八度大鍵盤 × 錄音作曲室</p>
+      <div class="tone-bar-wrapper">
+        <div class="current-tone-badge" id="current-tone-badge">目前音色：🎹 可愛鋼琴</div>
+        <div class="tone-grid" id="tone-grid"></div>
+      </div>
+    </header>
+
+    <!-- 二、第一區：兒童彩虹小鍵盤 (1個八度 C4 - C5) -->
+    <section class="section-card mini-section" id="mini-section">
+      <div class="section-header">
+        <h2 class="section-title">🌈 兒童彩虹小鍵盤 (1個八度 C4–C5)</h2>
+        <span class="progress-pill" id="mini-progress-pill">準備就緒</span>
+      </div>
+
+      <div class="song-list" id="mini-song-list"></div>
+
+      <div class="controls-row">
+        <button type="button" class="ctrl-btn btn-play" id="mini-btn-play">▶️ 自動播放</button>
+        <button type="button" class="ctrl-btn btn-follow" id="mini-btn-follow">✨ 跟著燈光彈</button>
+        <button type="button" class="ctrl-btn btn-stop" id="mini-btn-stop">⏹️ 停止</button>
+        <button type="button" class="ctrl-btn btn-speed" id="mini-btn-speed">🐇 正常速度</button>
+      </div>
+
+      <div class="status-banner" id="mini-status-banner">
+        💡 點選上方一首兒歌，按「▶️ 自動播放」或「✨ 跟著燈光彈」，也可以直接用手彈奏下方彩虹鋼琴喔！
+      </div>
+
+      <!-- 小鍵盤橫向音符提示列 -->
+      <div class="note-strip-box">
+        <div class="note-strip-header">
+          <span id="mini-strip-title">🎵 兒歌琴譜提示列</span>
+          <span id="mini-strip-hint">點擊或滑動彩虹琴鍵發聲</span>
+        </div>
+        <div class="note-strip-scroll" id="mini-note-strip"></div>
+      </div>
+
+      <div class="mini-cabinet">
+        <div class="mini-cabinet-label">★ RAINBOW KIDS PIANO • 1 OCTAVE (C4 – C5) ★</div>
+        <div class="mini-keyboard" id="mini-keyboard"></div>
+      </div>
+    </section>
+
+    <!-- 三、第二區：進階三個八度直立大鋼琴 (C3 - C6 共 37 鍵) -->
+    <section class="section-card grand-section" id="grand-section">
+      <div class="section-header">
+        <h2 class="section-title">🎼 進階三個八度大鍵盤 (C3 – C6 共 37 鍵)</h2>
+        <span class="progress-pill" id="grand-progress-pill">全音域就緒</span>
+      </div>
+
+      <div class="song-list" id="grand-song-list"></div>
+
+      <div class="controls-row">
+        <button type="button" class="ctrl-btn btn-play" id="grand-btn-play">▶️ 自動播放</button>
+        <button type="button" class="ctrl-btn btn-follow" id="grand-btn-follow">✨ 跟著燈光彈</button>
+        <button type="button" class="ctrl-btn btn-stop" id="grand-btn-stop">⏹️ 停止</button>
+        <button type="button" class="ctrl-btn btn-speed" id="grand-btn-speed">🐇 正常速度</button>
+        <button type="button" class="ctrl-btn btn-touch-mode" id="grand-btn-touch">👆 點按模式（可上下滑頁）</button>
+      </div>
+
+      <div class="status-banner" id="grand-status-banner">
+        🎹 選擇上方世界名曲，或直接在下方直立大鋼琴從低音 C3 彈到高音 C6！琴框頂端會即時顯示要彈的音符。
+      </div>
+
+      <!-- 大鍵盤琴框（內部頂端包含 Sticky 橫向音符提示列） -->
+      <div class="grand-cabinet" id="grand-piano-cabinet">
+        <div class="grand-sticky-prompt">
+          <div class="note-strip-header">
+            <span id="grand-strip-title">🎼 大鍵盤即時琴譜提示</span>
+            <span id="grand-strip-counter">自由彈奏模式</span>
+          </div>
+          <div class="note-strip-scroll" id="grand-note-strip"></div>
+        </div>
+
+        <div class="grand-cabinet-label">GRAND 3-OCTAVE VERTICAL PIANO • LOW C3 → MID C4 → HIGH C5 → TOP C6</div>
+        <div class="grand-keyboard" id="grand-keyboard"></div>
+      </div>
+    </section>
+
+    <!-- 四、第三區：小小作曲家錄音室（位於大鍵盤正下方） -->
+    <section class="section-card studio-section" id="studio-section">
+      <div class="section-header">
+        <h2 class="section-title">🎙️ 小小作曲家錄音室</h2>
+        <span class="progress-pill" id="studio-count-pill">0 個音符</span>
+      </div>
+
+      <div class="studio-status-box">
+        <div>
+          <span class="rec-dot" id="rec-dot"></span>
+          <span id="studio-status-text">準備就緒・按下「開始錄音」後，彈奏上方任一鍵盤即可錄下旋律與音色！</span>
+        </div>
+        <span id="studio-timer">00:00</span>
+      </div>
+
+      <div class="studio-controls">
+        <button type="button" class="ctrl-btn btn-record" id="btn-record">⏺️ 開始錄音</button>
+        <button type="button" class="ctrl-btn btn-playback" id="btn-playback" disabled>▶️ 播放錄音</button>
+        <button type="button" class="ctrl-btn btn-clear" id="btn-clear" disabled>🗑️ 清除</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ================= 1. 音階與頻率資料 ================= */
+      var SOLFEGE_COLORS = {
+        "Do": "#FF595E",
+        "Do#": "#E0484D",
+        "Re": "#FF924C",
+        "Re#": "#E07A38",
+        "Mi": "#F4B400",
+        "Fa": "#52B788",
+        "Fa#": "#3D9970",
+        "Sol": "#00BBF9",
+        "Sol#": "#0096C7",
+        "La": "#4361EE",
+        "La#": "#3A0CA3",
+        "Si": "#9B5DE5"
+      };
+
+      var NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+      var SOLFEGE_MAP = {
+        "C": "Do", "C#": "Do#",
+        "D": "Re", "D#": "Re#",
+        "E": "Mi",
+        "F": "Fa", "F#": "Fa#",
+        "G": "Sol", "G#": "Sol#",
+        "A": "La", "A#": "La#",
+        "B": "Si"
+      };
+
+      function getNoteFreq(note) {
+        var match = /^([A-G]#?)(\d)$/.exec(note);
+        if (!match) return 440;
+        var name = match[1];
+        var octave = parseInt(match[2], 10);
+        var semitone = NOTE_NAMES.indexOf(name);
+        var midi = (octave + 1) * 12 + semitone;
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+
+      function getSolfege(note) {
+        var match = /^([A-G]#?)(\d)$/.exec(note);
+        if (!match) return "Do";
+        return SOLFEGE_MAP[match[1]] || match[1];
+      }
+
+      function getNoteColor(note) {
+        var sol = getSolfege(note);
+        return SOLFEGE_COLORS[sol] || "#4361EE";
+      }
+
+      /* ================= 2. 音色合成引擎 (Web Audio API) ================= */
+      var TONES = [
+        { id: "piano", icon: "🎹", name: "可愛鋼琴" },
+        { id: "xylophone", icon: "🪵", name: "彩虹木琴" },
+        { id: "musicbox", icon: "🔔", name: "夢幻音樂盒" },
+        { id: "trumpet", icon: "🎺", name: "快樂小喇叭" },
+        { id: "cat", icon: "🐱", name: "喵喵小貓咪" }
+      ];
+
+      var currentTone = "piano";
+      var audioCtx = null;
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function playSynthesizedNote(note, durationSec, toneOverride) {
+        var ctx = ensureAudioContext();
+        if (!ctx) return;
+        var freq = getNoteFreq(note);
+        var tone = toneOverride || currentTone;
+        var now = ctx.currentTime;
+        var dur = durationSec || 0.55;
+
+        if (tone === "piano") {
+          var osc1 = ctx.createOscillator();
+          var osc2 = ctx.createOscillator();
+          var filter = ctx.createBiquadFilter();
+          var gain = ctx.createGain();
+
+          osc1.type = "triangle";
+          osc2.type = "sine";
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq * 2, now);
+
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(freq * 5, now);
+          filter.frequency.exponentialRampToValueAtTime(freq * 1.4, now + dur);
+
+          var g2 = ctx.createGain();
+          g2.gain.setValueAtTime(0.22, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.42, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.25);
+
+          osc1.connect(filter);
+          osc2.connect(g2);
+          g2.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + dur + 0.28);
+          osc2.stop(now + dur + 0.28);
+        } else if (tone === "xylophone") {
+          var xOsc1 = ctx.createOscillator();
+          var xOsc2 = ctx.createOscillator();
+          var xGain = ctx.createGain();
+          var xOverGain = ctx.createGain();
+
+          xOsc1.type = "sine";
+          xOsc2.type = "sine";
+          xOsc1.frequency.setValueAtTime(freq, now);
+          xOsc2.frequency.setValueAtTime(freq * 4, now);
+
+          xOverGain.gain.setValueAtTime(0.25, now);
+          xOverGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+          xGain.gain.setValueAtTime(0.001, now);
+          xGain.gain.linearRampToValueAtTime(0.5, now + 0.006);
+          xGain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+
+          xOsc1.connect(xGain);
+          xOsc2.connect(xOverGain);
+          xOverGain.connect(xGain);
+          xGain.connect(ctx.destination);
+
+          xOsc1.start(now);
+          xOsc2.start(now);
+          xOsc1.stop(now + 0.36);
+          xOsc2.stop(now + 0.36);
+        } else if (tone === "musicbox") {
+          var mOsc1 = ctx.createOscillator();
+          var mOsc2 = ctx.createOscillator();
+          var mGain = ctx.createGain();
+          var mGain2 = ctx.createGain();
+
+          mOsc1.type = "sine";
+          mOsc2.type = "triangle";
+          mOsc1.frequency.setValueAtTime(freq, now);
+          mOsc2.frequency.setValueAtTime(freq * 3, now);
+
+          mGain2.gain.setValueAtTime(0.14, now);
+          mGain2.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+          mGain.gain.setValueAtTime(0.001, now);
+          mGain.gain.linearRampToValueAtTime(0.38, now + 0.008);
+          mGain.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.55);
+
+          mOsc1.connect(mGain);
+          mOsc2.connect(mGain2);
+          mGain2.connect(mGain);
+          mGain.connect(ctx.destination);
+
+          mOsc1.start(now);
+          mOsc2.start(now);
+          mOsc1.stop(now + dur + 0.58);
+          mOsc2.stop(now + dur + 0.58);
+        } else if (tone === "trumpet") {
+          var tOsc = ctx.createOscillator();
+          var tFilter = ctx.createBiquadFilter();
+          var tGain = ctx.createGain();
+
+          tOsc.type = "sawtooth";
+          tOsc.frequency.setValueAtTime(freq, now);
+
+          tFilter.type = "lowpass";
+          tFilter.frequency.setValueAtTime(320, now);
+          tFilter.frequency.linearRampToValueAtTime(freq * 4.2, now + 0.08);
+          tFilter.frequency.exponentialRampToValueAtTime(freq * 2.4, now + dur);
+
+          tGain.gain.setValueAtTime(0.001, now);
+          tGain.gain.linearRampToValueAtTime(0.28, now + 0.05);
+          tGain.gain.setValueAtTime(0.25, now + dur * 0.75);
+          tGain.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.14);
+
+          tOsc.connect(tFilter);
+          tFilter.connect(tGain);
+          tGain.connect(ctx.destination);
+
+          tOsc.start(now);
+          tOsc.stop(now + dur + 0.16);
+        } else if (tone === "cat") {
+          var cOsc = ctx.createOscillator();
+          var cFilter = ctx.createBiquadFilter();
+          var cGain = ctx.createGain();
+
+          cOsc.type = "sawtooth";
+          cOsc.frequency.setValueAtTime(freq * 0.88, now);
+          cOsc.frequency.linearRampToValueAtTime(freq * 1.06, now + 0.11);
+          cOsc.frequency.exponentialRampToValueAtTime(freq * 0.94, now + 0.42);
+
+          cFilter.type = "bandpass";
+          cFilter.Q.setValueAtTime(4.5, now);
+          cFilter.frequency.setValueAtTime(650, now);
+          cFilter.frequency.linearRampToValueAtTime(1450, now + 0.12);
+          cFilter.frequency.exponentialRampToValueAtTime(720, now + 0.42);
+
+          cGain.gain.setValueAtTime(0.001, now);
+          cGain.gain.linearRampToValueAtTime(0.42, now + 0.07);
+          cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+          cOsc.connect(cFilter);
+          cFilter.connect(cGain);
+          cGain.connect(ctx.destination);
+
+          cOsc.start(now);
+          cOsc.stop(now + 0.47);
+        }
+      }
+
+      function playVictoryFanfare() {
+        var fanfare = ["C4", "E4", "G4", "C5", "E5", "G5"];
+        for (var i = 0; i < fanfare.length; i++) {
+          (function (idx) {
+            setTimeout(function () {
+              playSynthesizedNote(fanfare[idx], 0.35, "musicbox");
+            }, idx * 85);
+          })(i);
+        }
+      }
+
+      /* ================= 3. 粒子特效 ================= */
+      var PARTICLE_ICONS = ["♪", "♫", "★", "✨", "🎵", "🎶"];
+
+      function spawnParticle(el, color) {
+        if (!el) return;
+        var rect = el.getBoundingClientRect();
+        var span = document.createElement("span");
+        span.className = "floating-particle";
+        span.textContent = PARTICLE_ICONS[Math.floor(Math.random() * PARTICLE_ICONS.length)];
+        span.style.color = color || "#FF595E";
+        span.style.left = (rect.left + rect.width * (0.3 + Math.random() * 0.4)) + "px";
+        span.style.top = (rect.top + rect.height * 0.35) + "px";
+        document.body.appendChild(span);
+        setTimeout(function () {
+          if (span.parentNode) span.parentNode.removeChild(span);
+        }, 880);
+      }
+
+      /* ================= 4. 免費公有領域兒歌與世界名曲庫 ================= */
+      var MINI_SONGS = [
+        {
+          id: "twinkle",
+          title: "⭐ 小星星",
+          notes: [
+            { n: "C4", d: 1 }, { n: "C4", d: 1 }, { n: "G4", d: 1 }, { n: "G4", d: 1 },
+            { n: "A4", d: 1 }, { n: "A4", d: 1 }, { n: "G4", d: 2 },
+            { n: "F4", d: 1 }, { n: "F4", d: 1 }, { n: "E4", d: 1 }, { n: "E4", d: 1 },
+            { n: "D4", d: 1 }, { n: "D4", d: 1 }, { n: "C4", d: 2 },
+            { n: "G4", d: 1 }, { n: "G4", d: 1 }, { n: "F4", d: 1 }, { n: "F4", d: 1 },
+            { n: "E4", d: 1 }, { n: "E4", d: 1 }, { n: "D4", d: 2 },
+            { n: "G4", d: 1 }, { n: "G4", d: 1 }, { n: "F4", d: 1 }, { n: "F4", d: 1 },
+            { n: "E4", d: 1 }, { n: "E4", d: 1 }, { n: "D4", d: 2 },
+            { n: "C4", d: 1 }, { n: "C4", d: 1 }, { n: "G4", d: 1 }, { n: "G4", d: 1 },
+            { n: "A4", d: 1 }, { n: "A4", d: 1 }, { n: "G4", d: 2 },
+            { n: "F4", d: 1 }, { n: "F4", d: 1 }, { n: "E4", d: 1 }, { n: "E4", d: 1 },
+            { n: "D4", d: 1 }, { n: "D4", d: 1 }, { n: "C4", d: 2 }
+          ]
+        },
+        {
+          id: "tigers",
+          title: "🐯 兩隻老虎",
+          notes: [
+            { n: "C4", d: 1 }, { n: "D4", d: 1 }, { n: "E4", d: 1 }, { n: "C4", d: 1 },
+            { n: "C4", d: 1 }, { n: "D4", d: 1 }, { n: "E4", d: 1 }, { n: "C4", d: 1 },
+            { n: "E4", d: 1 }, { n: "F4", d: 1 }, { n: "G4", d: 2 },
+            { n: "E4", d: 1 }, { n: "F4", d: 1 }, { n: "G4", d: 2 },
+            { n: "G4", d: 0.5 }, { n: "A4", d: 0.5 }, { n: "G4", d: 0.5 }, { n: "F4", d: 0.5 }, { n: "E4", d: 1 }, { n: "C4", d: 1 },
+            { n: "G4", d: 0.5 }, { n: "A4", d: 0.5 }, { n: "G4", d: 0.5 }, { n: "F4", d: 0.5 }, { n: "E4", d: 1 }, { n: "C4", d: 1 },
+            { n: "C4", d: 1 }, { n: "G4", d: 1 }, { n: "C4", d: 2 },
+            { n: "C4", d: 1 }, { n: "G4", d: 1 }, { n: "C4", d: 2 }
+          ]
+        },
+        {
+          id: "mary",
+          title: "🐑 瑪莉有隻小綿羊",
+          notes: [
+            { n: "E4", d: 1 }, { n: "D4", d: 1 }, { n: "C4", d: 1 }, { n: "D4", d: 1 },
+            { n: "E4", d: 1 }, { n: "E4", d: 1 }, { n: "E4", d: 2 },
+            { n: "D4", d: 1 }, { n: "D4", d: 1 }, { n: "D4", d: 2 },
+            { n: "E4", d: 1 }, { n: "G4", d: 1 }, { n: "G4", d: 2 },
+            { n: "E4", d: 1 }, { n: "D4", d: 1 }, { n: "C4", d: 1 }, { n: "D4", d: 1 },
+            { n: "E4", d: 1 }, { n: "E4", d: 1 }, { n: "E4", d: 1 }, { n: "E4", d: 1 },
+            { n: "D4", d: 1 }, { n: "D4", d: 1 }, { n: "E4", d: 1 }, { n: "D4", d: 1 },
+            { n: "C4", d: 3 }
+          ]
+        },
+        {
+          id: "london",
+          title: "🌉 倫敦鐵橋垮下來",
+          notes: [
+            { n: "G4", d: 1.5 }, { n: "A4", d: 0.5 }, { n: "G4", d: 1 }, { n: "F4", d: 1 },
+            { n: "E4", d: 1 }, { n: "F4", d: 1 }, { n: "G4", d: 2 },
+            { n: "D4", d: 1 }, { n: "E4", d: 1 }, { n: "F4", d: 2 },
+            { n: "E4", d: 1 }, { n: "F4", d: 1 }, { n: "G4", d: 2 },
+            { n: "G4", d: 1.5 }, { n: "A4", d: 0.5 }, { n: "G4", d: 1 }, { n: "F4", d: 1 },
+            { n: "E4", d: 1 }, { n: "F4", d: 1 }, { n: "G4", d: 2 },
+            { n: "D4", d: 2 }, { n: "G4", d: 2 },
+            { n: "E4", d: 1 }, { n: "C4", d: 3 }
+          ]
+        },
+        {
+          id: "bee",
+          title: "🐝 小蜜蜂",
+          notes: [
+            { n: "G4", d: 1 }, { n: "E4", d: 1 }, { n: "E4", d: 2 },
+            { n: "F4", d: 1 }, { n: "D4", d: 1 }, { n: "D4", d: 2 },
+            { n: "C4", d: 1 }, { n: "D4", d: 1 }, { n: "E4", d: 1 }, { n: "F4", d: 1 },
+            { n: "G4", d: 1 }, { n: "G4", d: 1 }, { n: "G4", d: 2 },
+            { n: "G4", d: 1 }, { n: "E4", d: 1 }, { n: "E4", d: 2 },
+            { n: "F4", d: 1 }, { n: "D4", d: 1 }, { n: "D4", d: 2 },
+            { n: "C4", d: 1 }, { n: "E4", d: 1 }, { n: "G4", d: 1 }, { n: "G4", d: 1 },
+            { n: "C4", d: 3 }
+          ]
+        },
+        {
+          id: "joy",
+          title: "🎶 歡樂頌",
+          notes: [
+            { n: "E4", d: 1 }, { n: "E4", d: 1 }, { n: "F4", d: 1 }, { n: "G4", d: 1 },
+            { n: "G4", d: 1 }, { n: "F4", d: 1 }, { n: "E4", d: 1 }, { n: "D4", d: 1 },
+            { n: "C4", d: 1 }, { n: "C4", d: 1 }, { n: "D4", d: 1 }, { n: "E4", d: 1 },
+            { n: "E4", d: 1.5 }, { n: "D4", d: 0.5 }, { n: "D4", d: 2 },
+            { n: "E4", d: 1 }, { n: "E4", d: 1 }, { n: "F4", d: 1 }, { n: "G4", d: 1 },
+            { n: "G4", d: 1 }, { n: "F4", d: 1 }, { n: "E4", d: 1 }, { n: "D4", d: 1 },
+            { n: "C4", d: 1 }, { n: "C4", d: 1 }, { n: "D4", d: 1 }, { n: "E4", d: 1 },
+            { n: "D4", d: 1.5 }, { n: "C4", d: 0.5 }, { n: "C4", d: 2 }
+          ]
+        }
+      ];
+
+      var GRAND_SONGS = [
+        {
+          id: "elise",
+          title: "💝 給愛麗絲",
+          notes: [
+            { n: "E5", d: 0.65 }, { n: "D#5", d: 0.65 }, { n: "E5", d: 0.65 }, { n: "D#5", d: 0.65 },
+            { n: "E5", d: 0.65 }, { n: "B4", d: 0.65 }, { n: "D5", d: 0.65 }, { n: "C5", d: 0.65 },
+            { n: "A4", d: 1.5 }, { n: "C4", d: 0.65 }, { n: "E4", d: 0.65 }, { n: "A4", d: 0.65 },
+            { n: "B4", d: 1.5 }, { n: "E4", d: 0.65 }, { n: "G#4", d: 0.65 }, { n: "B4", d: 0.65 },
+            { n: "C5", d: 1.5 }, { n: "E4", d: 0.65 }, { n: "E5", d: 0.65 }, { n: "D#5", d: 0.65 },
+            { n: "E5", d: 0.65 }, { n: "D#5", d: 0.65 }, { n: "E5", d: 0.65 }, { n: "B4", d: 0.65 },
+            { n: "D5", d: 0.65 }, { n: "C5", d: 0.65 }, { n: "A4", d: 1.5 }, { n: "C4", d: 0.65 },
+            { n: "E4", d: 0.65 }, { n: "A4", d: 0.65 }, { n: "B4", d: 1.5 }, { n: "E4", d: 0.65 },
+            { n: "C5", d: 0.65 }, { n: "B4", d: 0.65 }, { n: "A4", d: 2.2 }
+          ]
+        },
+        {
+          id: "minuet",
+          title: "👑 G大調小步舞曲",
+          notes: [
+            { n: "D5", d: 1 }, { n: "G4", d: 0.5 }, { n: "A4", d: 0.5 }, { n: "B4", d: 0.5 }, { n: "C5", d: 0.5 },
+            { n: "D5", d: 1 }, { n: "G4", d: 1 }, { n: "G4", d: 1 },
+            { n: "E5", d: 1 }, { n: "C5", d: 0.5 }, { n: "D5", d: 0.5 }, { n: "E5", d: 0.5 }, { n: "F#5", d: 0.5 },
+            { n: "G5", d: 1 }, { n: "G4", d: 1 }, { n: "G4", d: 1 },
+            { n: "C5", d: 1 }, { n: "D5", d: 0.5 }, { n: "C5", d: 0.5 }, { n: "B4", d: 0.5 }, { n: "A4", d: 0.5 },
+            { n: "B4", d: 1 }, { n: "C5", d: 0.5 }, { n: "B4", d: 0.5 }, { n: "A4", d: 0.5 }, { n: "G4", d: 0.5 },
+            { n: "F#4", d: 1 }, { n: "G4", d: 0.5 }, { n: "A4", d: 0.5 }, { n: "B4", d: 0.5 }, { n: "G4", d: 0.5 },
+            { n: "A4", d: 2.5 }
+          ]
+        },
+        {
+          id: "canon",
+          title: "🌿 卡農",
+          notes: [
+            { n: "F#5", d: 1.5 }, { n: "E5", d: 1.5 }, { n: "D5", d: 1.5 }, { n: "C#5", d: 1.5 },
+            { n: "B4", d: 1.5 }, { n: "A4", d: 1.5 }, { n: "B4", d: 1.5 }, { n: "C#5", d: 1.5 },
+            { n: "D5", d: 0.75 }, { n: "F#4", d: 0.75 }, { n: "A4", d: 0.75 }, { n: "G4", d: 0.75 },
+            { n: "F#4", d: 0.75 }, { n: "D4", d: 0.75 }, { n: "F#4", d: 0.75 }, { n: "E4", d: 0.75 },
+            { n: "D4", d: 0.75 }, { n: "B3", d: 0.75 }, { n: "D4", d: 0.75 }, { n: "A4", d: 0.75 },
+            { n: "G4", d: 0.75 }, { n: "B4", d: 0.75 }, { n: "A4", d: 0.75 }, { n: "G4", d: 0.75 },
+            { n: "F#4", d: 2 }
+          ]
+        },
+        {
+          id: "greensleeves",
+          title: "🍀 綠袖子",
+          notes: [
+            { n: "A4", d: 1 }, { n: "C5", d: 2 }, { n: "D5", d: 1 },
+            { n: "E5", d: 1.5 }, { n: "F5", d: 0.5 }, { n: "E5", d: 1 },
+            { n: "D5", d: 2 }, { n: "B4", d: 1 },
+            { n: "G4", d: 1.5 }, { n: "A4", d: 0.5 }, { n: "B4", d: 1 },
+            { n: "C5", d: 2 }, { n: "A4", d: 1 },
+            { n: "A4", d: 1.5 }, { n: "G#4", d: 0.5 }, { n: "A4", d: 1 },
+            { n: "B4", d: 2 }, { n: "G#4", d: 1 }, { n: "E4", d: 2 }
+          ]
+        },
+        {
+          id: "swan",
+          title: "🦢 天鵝湖主題曲",
+          notes: [
+            { n: "F#5", d: 2 }, { n: "B4", d: 0.75 }, { n: "C#5", d: 0.75 }, { n: "D5", d: 0.75 }, { n: "E5", d: 0.75 },
+            { n: "F#5", d: 1.5 }, { n: "D5", d: 0.75 }, { n: "F#5", d: 1.5 },
+            { n: "D5", d: 0.75 }, { n: "F#5", d: 1.5 }, { n: "B4", d: 0.75 },
+            { n: "D5", d: 0.75 }, { n: "B4", d: 0.75 }, { n: "G4", d: 0.75 }, { n: "D5", d: 0.75 },
+            { n: "B4", d: 2.5 }
+          ]
+        },
+        {
+          id: "jingle",
+          title: "🔔 聖誕鈴聲完整版",
+          notes: [
+            { n: "G3", d: 0.75 }, { n: "E4", d: 0.75 }, { n: "D4", d: 0.75 }, { n: "C4", d: 0.75 }, { n: "G3", d: 2 },
+            { n: "G3", d: 0.75 }, { n: "E4", d: 0.75 }, { n: "D4", d: 0.75 }, { n: "C4", d: 0.75 }, { n: "A3", d: 2 },
+            { n: "A3", d: 0.75 }, { n: "F4", d: 0.75 }, { n: "E4", d: 0.75 }, { n: "D4", d: 0.75 }, { n: "B3", d: 2 },
+            { n: "G4", d: 0.75 }, { n: "G4", d: 0.75 }, { n: "F4", d: 0.75 }, { n: "D4", d: 0.75 }, { n: "E4", d: 2 },
+            { n: "E4", d: 0.75 }, { n: "E4", d: 0.75 }, { n: "E4", d: 1.5 },
+            { n: "E4", d: 0.75 }, { n: "E4", d: 0.75 }, { n: "E4", d: 1.5 },
+            { n: "E4", d: 0.75 }, { n: "G4", d: 0.75 }, { n: "C4", d: 1 }, { n: "D4", d: 0.5 }, { n: "E4", d: 2.5 }
+          ]
+        }
+      ];
+
+      /* ================= 5. 渲染全域音色列 ================= */
+      var toneGridEl = document.getElementById("tone-grid");
+      var currentToneBadgeEl = document.getElementById("current-tone-badge");
+
+      function renderToneBar() {
+        toneGridEl.innerHTML = "";
+        for (var i = 0; i < TONES.length; i++) {
+          (function (toneObj) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "tone-btn" + (toneObj.id === currentTone ? " active" : "");
+            btn.textContent = toneObj.icon + " " + toneObj.name;
+            btn.addEventListener("click", function () {
+              currentTone = toneObj.id;
+              currentToneBadgeEl.textContent = "目前音色：" + toneObj.icon + " " + toneObj.name;
+              renderToneBar();
+              playSynthesizedNote("C5", 0.35, currentTone);
+            });
+            toneGridEl.appendChild(btn);
+          })(TONES[i]);
+        }
+      }
+
+      /* ================= 6. 第一區：1個八度小鍵盤邏輯 ================= */
+      var MINI_WHITE_NOTES = ["C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5"];
+      var MINI_BLACK_KEYS = [
+        { note: "C#4", sol: "Do#", leftPct: 8.6 },
+        { note: "D#4", sol: "Re#", leftPct: 21.1 },
+        { note: "F#4", sol: "Fa#", leftPct: 46.1 },
+        { note: "G#4", sol: "Sol#", leftPct: 58.6 },
+        { note: "A#4", sol: "La#", leftPct: 71.1 }
+      ];
+
+      var miniKeyElements = {};
+      var miniState = {
+        selectedSong: MINI_SONGS[0],
+        mode: "idle", // idle | auto | follow
+        stepIndex: 0,
+        isSlow: false,
+        timer: null,
+        activePointerId: null,
+        lastGlissNote: null
+      };
+
+      function renderMiniKeyboard() {
+        var kb = document.getElementById("mini-keyboard");
+        kb.innerHTML = "";
+        miniKeyElements = {};
+
+        for (var i = 0; i < MINI_WHITE_NOTES.length; i++) {
+          var note = MINI_WHITE_NOTES[i];
+          var sol = getSolfege(note);
+          var color = getNoteColor(note);
+
+          var keyEl = document.createElement("div");
+          keyEl.className = "mini-white-key";
+          keyEl.setAttribute("data-note", note);
+
+          var badge = document.createElement("div");
+          badge.className = "solfege-badge";
+          badge.style.backgroundColor = color;
+          badge.textContent = sol;
+
+          var pitch = document.createElement("div");
+          pitch.className = "pitch-label";
+          pitch.textContent = note;
+
+          keyEl.appendChild(badge);
+          keyEl.appendChild(pitch);
+          kb.appendChild(keyEl);
+          miniKeyElements[note] = keyEl;
+        }
+
+        for (var j = 0; j < MINI_BLACK_KEYS.length; j++) {
+          var bk = MINI_BLACK_KEYS[j];
+          var bEl = document.createElement("div");
+          bEl.className = "mini-black-key";
+          bEl.setAttribute("data-note", bk.note);
+          bEl.style.left = bk.leftPct + "%";
+          bEl.innerHTML = "<span>" + bk.sol + "</span><span style='opacity:0.75;font-size:0.58rem;'>" + bk.note + "</span>";
+          kb.appendChild(bEl);
+          miniKeyElements[bk.note] = bEl;
+        }
+
+        kb.addEventListener("pointerdown", function (e) {
+          var target = e.target.closest("[data-note]");
+          if (!target) return;
+          e.preventDefault();
+          if (kb.setPointerCapture) {
+            try { kb.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+          miniState.activePointerId = e.pointerId;
+          var note = target.getAttribute("data-note");
+          miniState.lastGlissNote = note;
+          triggerMiniKeyPress(note);
+        });
+
+        kb.addEventListener("pointermove", function (e) {
+          if (miniState.activePointerId !== e.pointerId) return;
+          var elUnder = document.elementFromPoint(e.clientX, e.clientY);
+          if (!elUnder) return;
+          var keyEl = elUnder.closest("[data-note]");
+          if (!keyEl || !kb.contains(keyEl)) return;
+          var note = keyEl.getAttribute("data-note");
+          if (note && note !== miniState.lastGlissNote) {
+            miniState.lastGlissNote = note;
+            triggerMiniKeyPress(note);
+          }
+        });
+
+        function clearMiniPointer(e) {
+          if (miniState.activePointerId === e.pointerId) {
+            miniState.activePointerId = null;
+            miniState.lastGlissNote = null;
+          }
+        }
+        kb.addEventListener("pointerup", clearMiniPointer);
+        kb.addEventListener("pointercancel", clearMiniPointer);
+      }
+
+      function highlightKeyElement(el, durationMs) {
+        if (!el) return;
+        el.classList.add("active");
+        setTimeout(function () {
+          el.classList.remove("active");
+        }, durationMs || 220);
+      }
+
+      function triggerMiniKeyPress(note) {
+        var el = miniKeyElements[note];
+        playSynthesizedNote(note, 0.55);
+        highlightKeyElement(el, 220);
+        spawnParticle(el, getNoteColor(note));
+        recordNoteIfActive(note);
+
+        if (miniState.mode === "follow" && miniState.selectedSong) {
+          var seq = miniState.selectedSong.notes;
+          var expected = seq[miniState.stepIndex];
+          if (expected && expected.n === note) {
+            miniState.stepIndex++;
+            if (miniState.stepIndex >= seq.length) {
+              miniState.mode = "idle";
+              updateMiniUI();
+              document.getElementById("mini-status-banner").textContent =
+                "🎉 太棒了！你完整彈完了《" + miniState.selectedSong.title + "》！真厲害！";
+              playVictoryFanfare();
+            } else {
+              updateMiniUI();
+            }
+          }
+        }
+      }
+
+      function renderMiniSongs() {
+        var listEl = document.getElementById("mini-song-list");
+        listEl.innerHTML = "";
+        for (var i = 0; i < MINI_SONGS.length; i++) {
+          (function (song) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "song-btn" + (miniState.selectedSong && miniState.selectedSong.id === song.id ? " active" : "");
+            btn.textContent = song.title;
+            btn.addEventListener("click", function () {
+              stopMiniPlayback();
+              miniState.selectedSong = song;
+              miniState.stepIndex = 0;
+              renderMiniSongs();
+              updateMiniUI();
+              document.getElementById("mini-status-banner").textContent =
+                "🎵 已選擇《" + song.title + "》，按「▶️ 自動播放」聆聽，或按「✨ 跟著燈光彈」挑戰！";
+            });
+            listEl.appendChild(btn);
+          })(MINI_SONGS[i]);
+        }
+      }
+
+      function renderMiniNoteStrip() {
+        var strip = document.getElementById("mini-note-strip");
+        var titleEl = document.getElementById("mini-strip-title");
+        strip.innerHTML = "";
+        if (!miniState.selectedSong) return;
+
+        var seq = miniState.selectedSong.notes;
+        titleEl.textContent = "🎵 " + miniState.selectedSong.title + "（共 " + seq.length + " 音）";
+
+        var currentChipEl = null;
+        for (var i = 0; i < seq.length; i++) {
+          var item = seq[i];
+          var chip = document.createElement("div");
+          chip.className = "note-chip";
+          if (miniState.mode !== "idle") {
+            if (i < miniState.stepIndex) chip.classList.add("done");
+            if (i === miniState.stepIndex) {
+              chip.classList.add("current");
+              currentChipEl = chip;
+            }
+          } else if (i === 0) {
+            chip.classList.add("current");
+            currentChipEl = chip;
+          }
+
+          var dot = document.createElement("div");
+          dot.className = "note-chip-dot";
+          dot.style.backgroundColor = getNoteColor(item.n);
+          dot.textContent = getSolfege(item.n);
+
+          var p = document.createElement("div");
+          p.className = "note-chip-pitch";
+          p.textContent = item.n;
+
+          chip.appendChild(dot);
+          chip.appendChild(p);
+          strip.appendChild(chip);
+        }
+
+        if (currentChipEl) {
+          var targetScroll = currentChipEl.offsetLeft - strip.clientWidth / 2 + currentChipEl.offsetWidth / 2;
+          strip.scrollLeft = Math.max(0, targetScroll);
+        }
+      }
+
+      function updateMiniUI() {
+        var allKeys = Object.keys(miniKeyElements);
+        for (var i = 0; i < allKeys.length; i++) {
+          miniKeyElements[allKeys[i]].classList.remove("target-hint");
+        }
+
+        var progressEl = document.getElementById("mini-progress-pill");
+        var playBtn = document.getElementById("mini-btn-play");
+        var followBtn = document.getElementById("mini-btn-follow");
+
+        playBtn.classList.toggle("is-running", miniState.mode === "auto");
+        followBtn.classList.toggle("is-running", miniState.mode === "follow");
+
+        if (miniState.selectedSong) {
+          var total = miniState.selectedSong.notes.length;
+          var cur = Math.min(miniState.stepIndex + 1, total);
+          progressEl.textContent = cur + " / " + total;
+
+          if (miniState.mode === "follow" && miniState.stepIndex < total) {
+            var targetNote = miniState.selectedSong.notes[miniState.stepIndex].n;
+            if (miniKeyElements[targetNote]) {
+              miniKeyElements[targetNote].classList.add("target-hint");
+            }
+            document.getElementById("mini-status-banner").textContent =
+              "✨ 請彈下發光的琴鍵：【" + getSolfege(targetNote) + " (" + targetNote + ")】";
+          }
+        }
+        renderMiniNoteStrip();
+      }
+
+      function stopMiniPlayback() {
+        if (miniState.timer) {
+          clearTimeout(miniState.timer);
+          miniState.timer = null;
+        }
+        miniState.mode = "idle";
+        updateMiniUI();
+      }
+
+      function startMiniAutoPlay() {
+        if (!miniState.selectedSong) return;
+        stopMiniPlayback();
+        miniState.mode = "auto";
+        miniState.stepIndex = 0;
+        updateMiniUI();
+
+        var beatMs = miniState.isSlow ? 680 : 440;
+        var seq = miniState.selectedSong.notes;
+
+        function playNextStep() {
+          if (miniState.mode !== "auto") return;
+          if (miniState.stepIndex >= seq.length) {
+            miniState.mode = "idle";
+            updateMiniUI();
+            document.getElementById("mini-status-banner").textContent =
+              "🎶 《" + miniState.selectedSong.title + "》播放完畢！換你試試看吧！";
+            return;
+          }
+
+          var item = seq[miniState.stepIndex];
+          var el = miniKeyElements[item.n];
+          var durSec = (item.d * beatMs) / 1000;
+
+          playSynthesizedNote(item.n, Math.max(0.32, durSec * 0.9));
+          highlightKeyElement(el, Math.max(180, item.d * beatMs * 0.72));
+          spawnParticle(el, getNoteColor(item.n));
+          document.getElementById("mini-status-banner").textContent =
+            "▶️ 正在播放《" + miniState.selectedSong.title + "》：" + getSolfege(item.n) + " (" + item.n + ")";
+
+          updateMiniUI();
+          miniState.stepIndex++;
+          miniState.timer = setTimeout(playNextStep, item.d * beatMs);
+        }
+
+        playNextStep();
+      }
+
+      function startMiniFollowMode() {
+        if (!miniState.selectedSong) return;
+        stopMiniPlayback();
+        miniState.mode = "follow";
+        miniState.stepIndex = 0;
+        updateMiniUI();
+      }
+
+      /* ================= 7. 第二區：三個八度直立大鋼琴 (C3 - C6 共 37 鍵) ================= */
+      var GRAND_WHITE_NOTES = [
+        "C3", "D3", "E3", "F3", "G3", "A3", "B3",
+        "C4", "D4", "E4", "F4", "G4", "A4", "B4",
+        "C5", "D5", "E5", "F5", "G5", "A5", "B5",
+        "C6"
+      ];
+
+      var GRAND_OCTAVE_BADGES = {
+        "C3": "低音 C3",
+        "C4": "中音 C4",
+        "C5": "高音 C5",
+        "C6": "最高 C6"
+      };
+
+      // 黑鍵對應其上方相鄰白鍵的索引 (top = (whiteIndex + 1) * 48 - 16)
+      var GRAND_BLACK_KEYS = [
+        { note: "C#3", sol: "Do#", whiteIdx: 0 },
+        { note: "D#3", sol: "Re#", whiteIdx: 1 },
+        { note: "F#3", sol: "Fa#", whiteIdx: 3 },
+        { note: "G#3", sol: "Sol#", whiteIdx: 4 },
+        { note: "A#3", sol: "La#", whiteIdx: 5 },
+
+        { note: "C#4", sol: "Do#", whiteIdx: 7 },
+        { note: "D#4", sol: "Re#", whiteIdx: 8 },
+        { note: "F#4", sol: "Fa#", whiteIdx: 10 },
+        { note: "G#4", sol: "Sol#", whiteIdx: 11 },
+        { note: "A#4", sol: "La#", whiteIdx: 12 },
+
+        { note: "C#5", sol: "Do#", whiteIdx: 14 },
+        { note: "D#5", sol: "Re#", whiteIdx: 15 },
+        { note: "F#5", sol: "Fa#", whiteIdx: 17 },
+        { note: "G#5", sol: "Sol#", whiteIdx: 18 },
+        { note: "A#5", sol: "La#", whiteIdx: 19 }
+      ];
+
+      var grandKeyElements = {};
+      var grandState = {
+        selectedSong: GRAND_SONGS[0],
+        mode: "idle", // idle | auto | follow
+        stepIndex: 0,
+        isSlow: false,
+        glideMode: false,
+        timer: null,
+        activePointerId: null,
+        lastGlissNote: null
+      };
+
+      function renderGrandKeyboard() {
+        var kb = document.getElementById("grand-keyboard");
+        kb.innerHTML = "";
+        grandKeyElements = {};
+
+        for (var i = 0; i < GRAND_WHITE_NOTES.length; i++) {
+          var note = GRAND_WHITE_NOTES[i];
+          var sol = getSolfege(note);
+          var color = getNoteColor(note);
+
+          var wEl = document.createElement("div");
+          wEl.className = "grand-white-key";
+          wEl.setAttribute("data-note", note);
+
+          var badge = document.createElement("div");
+          badge.className = "solfege-badge";
+          badge.style.backgroundColor = color;
+          badge.textContent = sol;
+
+          var pLabel = document.createElement("span");
+          pLabel.className = "pitch-label";
+          pLabel.style.fontSize = "0.9rem";
+          pLabel.textContent = note;
+
+          wEl.appendChild(badge);
+          wEl.appendChild(pLabel);
+
+          if (GRAND_OCTAVE_BADGES[note]) {
+            var octTag = document.createElement("span");
+            octTag.className = "octave-tag";
+            octTag.textContent = GRAND_OCTAVE_BADGES[note];
+            wEl.appendChild(octTag);
+          }
+
+          kb.appendChild(wEl);
+          grandKeyElements[note] = wEl;
+        }
+
+        for (var j = 0; j < GRAND_BLACK_KEYS.length; j++) {
+          var bk = GRAND_BLACK_KEYS[j];
+          var bEl = document.createElement("div");
+          bEl.className = "grand-black-key";
+          bEl.setAttribute("data-note", bk.note);
+          bEl.style.top = ((bk.whiteIdx + 1) * 48 - 16) + "px";
+          bEl.innerHTML = "<span>" + bk.sol + "</span><span style='opacity:0.82;'>" + bk.note + "</span>";
+          kb.appendChild(bEl);
+          grandKeyElements[bk.note] = bEl;
+        }
+
+        kb.addEventListener("pointerdown", function (e) {
+          var target = e.target.closest("[data-note]");
+          if (!target) return;
+          if (grandState.glideMode) {
+            e.preventDefault();
+            if (kb.setPointerCapture) {
+              try { kb.setPointerCapture(e.pointerId); } catch (err) {}
+            }
+          }
+          grandState.activePointerId = e.pointerId;
+          var note = target.getAttribute("data-note");
+          grandState.lastGlissNote = note;
+          triggerGrandKeyPress(note);
+        });
+
+        kb.addEventListener("pointermove", function (e) {
+          if (!grandState.glideMode) return;
+          if (grandState.activePointerId !== e.pointerId) return;
+          var elUnder = document.elementFromPoint(e.clientX, e.clientY);
+          if (!elUnder) return;
+          var keyEl = elUnder.closest("[data-note]");
+          if (!keyEl || !kb.contains(keyEl)) return;
+          var note = keyEl.getAttribute("data-note");
+          if (note && note !== grandState.lastGlissNote) {
+            grandState.lastGlissNote = note;
+            triggerGrandKeyPress(note);
+          }
+        });
+
+        function clearGrandPointer(e) {
+          if (grandState.activePointerId === e.pointerId) {
+            grandState.activePointerId = null;
+            grandState.lastGlissNote = null;
+          }
+        }
+        kb.addEventListener("pointerup", clearGrandPointer);
+        kb.addEventListener("pointercancel", clearGrandPointer);
+      }
+
+      function triggerGrandKeyPress(note) {
+        var el = grandKeyElements[note];
+        playSynthesizedNote(note, 0.6);
+        highlightKeyElement(el, 230);
+        spawnParticle(el, getNoteColor(note));
+        recordNoteIfActive(note);
+
+        if (grandState.mode === "idle") {
+          document.getElementById("grand-strip-counter").textContent =
+            "剛彈奏：" + getSolfege(note) + " (" + note + ")";
+        }
+
+        if (grandState.mode === "follow" && grandState.selectedSong) {
+          var seq = grandState.selectedSong.notes;
+          var expected = seq[grandState.stepIndex];
+          if (expected && expected.n === note) {
+            grandState.stepIndex++;
+            if (grandState.stepIndex >= seq.length) {
+              grandState.mode = "idle";
+              updateGrandUI();
+              document.getElementById("grand-status-banner").textContent =
+                "🏆 哇！你成功挑戰了跨八度名曲《" + grandState.selectedSong.title + "》！太強了！";
+              playVictoryFanfare();
+            } else {
+              updateGrandUI();
+            }
+          }
+        }
+      }
+
+      function renderGrandSongs() {
+        var listEl = document.getElementById("grand-song-list");
+        listEl.innerHTML = "";
+        for (var i = 0; i < GRAND_SONGS.length; i++) {
+          (function (song) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "song-btn" + (grandState.selectedSong && grandState.selectedSong.id === song.id ? " active" : "");
+            btn.textContent = song.title;
+            btn.addEventListener("click", function () {
+              stopGrandPlayback();
+              grandState.selectedSong = song;
+              grandState.stepIndex = 0;
+              renderGrandSongs();
+              updateGrandUI();
+              document.getElementById("grand-status-banner").textContent =
+                "🎼 已選擇《" + song.title + "》，按「▶️ 自動播放」或「✨ 跟著燈光彈」開始演奏！";
+            });
+            listEl.appendChild(btn);
+          })(GRAND_SONGS[i]);
+        }
+      }
+
+      function renderGrandNoteStrip() {
+        var strip = document.getElementById("grand-note-strip");
+        var titleEl = document.getElementById("grand-strip-title");
+        var counterEl = document.getElementById("grand-strip-counter");
+        strip.innerHTML = "";
+        if (!grandState.selectedSong) return;
+
+        var seq = grandState.selectedSong.notes;
+        titleEl.textContent = "🎼 " + grandState.selectedSong.title;
+
+        var modeLabel = grandState.mode === "auto"
+          ? "▶️ 自動播放"
+          : grandState.mode === "follow"
+          ? "✨ 跟著燈光彈"
+          : "琴譜預覽";
+        counterEl.textContent = modeLabel + " • " + Math.min(grandState.stepIndex + 1, seq.length) + " / " + seq.length;
+
+        var currentChipEl = null;
+        for (var i = 0; i < seq.length; i++) {
+          var item = seq[i];
+          var chip = document.createElement("div");
+          chip.className = "note-chip";
+          if (grandState.mode !== "idle") {
+            if (i < grandState.stepIndex) chip.classList.add("done");
+            if (i === grandState.stepIndex) {
+              chip.classList.add("current");
+              currentChipEl = chip;
+            }
+          } else if (i === 0) {
+            chip.classList.add("current");
+            currentChipEl = chip;
+          }
+
+          var dot = document.createElement("div");
+          dot.className = "note-chip-dot";
+          dot.style.backgroundColor = getNoteColor(item.n);
+          dot.textContent = getSolfege(item.n);
+
+          var p = document.createElement("div");
+          p.className = "note-chip-pitch";
+          p.textContent = item.n;
+
+          chip.appendChild(dot);
+          chip.appendChild(p);
+          strip.appendChild(chip);
+        }
+
+        // 僅水平置中音符提示列，絕不觸發頁面垂直跳動
+        if (currentChipEl) {
+          var targetScroll = currentChipEl.offsetLeft - strip.clientWidth / 2 + currentChipEl.offsetWidth / 2;
+          strip.scrollLeft = Math.max(0, targetScroll);
+        }
+      }
+
+      function updateGrandUI() {
+        var allKeys = Object.keys(grandKeyElements);
+        for (var i = 0; i < allKeys.length; i++) {
+          grandKeyElements[allKeys[i]].classList.remove("target-hint");
+        }
+
+        var progressEl = document.getElementById("grand-progress-pill");
+        var playBtn = document.getElementById("grand-btn-play");
+        var followBtn = document.getElementById("grand-btn-follow");
+
+        playBtn.classList.toggle("is-running", grandState.mode === "auto");
+        followBtn.classList.toggle("is-running", grandState.mode === "follow");
+
+        if (grandState.selectedSong) {
+          var total = grandState.selectedSong.notes.length;
+          var cur = Math.min(grandState.stepIndex + 1, total);
+          progressEl.textContent = cur + " / " + total;
+
+          if (grandState.mode === "follow" && grandState.stepIndex < total) {
+            var targetNote = grandState.selectedSong.notes[grandState.stepIndex].n;
+            if (grandKeyElements[targetNote]) {
+              grandKeyElements[targetNote].classList.add("target-hint");
+            }
+            document.getElementById("grand-status-banner").textContent =
+              "✨ 請彈下大鍵盤上發光的音符：【" + getSolfege(targetNote) + " (" + targetNote + ")】";
+          }
+        }
+        renderGrandNoteStrip();
+      }
+
+      function stopGrandPlayback() {
+        if (grandState.timer) {
+          clearTimeout(grandState.timer);
+          grandState.timer = null;
+        }
+        grandState.mode = "idle";
+        updateGrandUI();
+      }
+
+      function startGrandAutoPlay() {
+        if (!grandState.selectedSong) return;
+        stopGrandPlayback();
+        grandState.mode = "auto";
+        grandState.stepIndex = 0;
+        updateGrandUI();
+
+        var beatMs = grandState.isSlow ? 660 : 420;
+        var seq = grandState.selectedSong.notes;
+
+        function playNextGrandStep() {
+          if (grandState.mode !== "auto") return;
+          if (grandState.stepIndex >= seq.length) {
+            grandState.mode = "idle";
+            updateGrandUI();
+            document.getElementById("grand-status-banner").textContent =
+              "🎶 《" + grandState.selectedSong.title + "》演奏結束！換你來彈彈看！";
+            return;
+          }
+
+          var item = seq[grandState.stepIndex];
+          var el = grandKeyElements[item.n];
+          var durSec = (item.d * beatMs) / 1000;
+
+          playSynthesizedNote(item.n, Math.max(0.32, durSec * 0.92));
+          highlightKeyElement(el, Math.max(180, item.d * beatMs * 0.75));
+          spawnParticle(el, getNoteColor(item.n));
+          document.getElementById("grand-status-banner").textContent =
+            "▶️ 正在演奏《" + grandState.selectedSong.title + "》：" + getSolfege(item.n) + " (" + item.n + ")";
+
+          updateGrandUI();
+          grandState.stepIndex++;
+          grandState.timer = setTimeout(playNextGrandStep, item.d * beatMs);
+        }
+
+        playNextGrandStep();
+      }
+
+      function startGrandFollowMode() {
+        if (!grandState.selectedSong) return;
+        stopGrandPlayback();
+        grandState.mode = "follow";
+        grandState.stepIndex = 0;
+        updateGrandUI();
+      }
+
+      /* ================= 8. 第三區：小小作曲家錄音室 ================= */
+      var studioState = {
+        isRecording: false,
+        isPlayingBack: false,
+        startTime: 0,
+        events: [],
+        timerInterval: null,
+        playbackTimers: []
+      };
+
+      function formatSeconds(sec) {
+        var m = Math.floor(sec / 60);
+        var s = Math.floor(sec % 60);
+        return (m < 10 ? "0" + m : "" + m) + ":" + (s < 10 ? "0" + s : "" + s);
+      }
+
+      function recordNoteIfActive(note) {
+        if (!studioState.isRecording) return;
+        var elapsed = Date.now() - studioState.startTime;
+        studioState.events.push({
+          note: note,
+          time: elapsed,
+          tone: currentTone
+        });
+        document.getElementById("studio-count-pill").textContent = studioState.events.length + " 個音符";
+        document.getElementById("studio-status-text").textContent =
+          "🔴 錄音中・已錄下 " + studioState.events.length + " 個音符（最新：" + getSolfege(note) + " " + note + "）";
+      }
+
+      function stopStudioPlayback() {
+        for (var i = 0; i < studioState.playbackTimers.length; i++) {
+          clearTimeout(studioState.playbackTimers[i]);
+        }
+        studioState.playbackTimers = [];
+        studioState.isPlayingBack = false;
+        updateStudioButtons();
+      }
+
+      function updateStudioButtons() {
+        var recBtn = document.getElementById("btn-record");
+        var playBtn = document.getElementById("btn-playback");
+        var clearBtn = document.getElementById("btn-clear");
+        var recDot = document.getElementById("rec-dot");
+
+        if (studioState.isRecording) {
+          recBtn.textContent = "⏹️ 結束錄音";
+          recBtn.classList.add("is-running");
+          recDot.classList.add("recording");
+          playBtn.disabled = true;
+          clearBtn.disabled = true;
+        } else {
+          recBtn.textContent = "⏺️ 開始錄音";
+          recBtn.classList.remove("is-running");
+          recDot.classList.remove("recording");
+          playBtn.disabled = studioState.events.length === 0 || studioState.isPlayingBack;
+          clearBtn.disabled = studioState.events.length === 0 || studioState.isPlayingBack;
+        }
+        playBtn.textContent = studioState.isPlayingBack ? "🔊 正在回放..." : "▶️ 播放錄音";
+      }
+
+      document.getElementById("btn-record").addEventListener("click", function () {
+        ensureAudioContext();
+        if (!studioState.isRecording) {
+          stopStudioPlayback();
+          studioState.isRecording = true;
+          studioState.events = [];
+          studioState.startTime = Date.now();
+          document.getElementById("studio-count-pill").textContent = "0 個音符";
+          document.getElementById("studio-timer").textContent = "00:00";
+          document.getElementById("studio-status-text").textContent =
+            "🔴 錄音中・請自由彈奏上方大鍵盤或小鍵盤！";
+
+          studioState.timerInterval = setInterval(function () {
+            var sec = (Date.now() - studioState.startTime) / 1000;
+            document.getElementById("studio-timer").textContent = formatSeconds(sec);
+          }, 250);
+        } else {
+          studioState.isRecording = false;
+          if (studioState.timerInterval) {
+            clearInterval(studioState.timerInterval);
+            studioState.timerInterval = null;
+          }
+          document.getElementById("studio-status-text").textContent =
+            studioState.events.length > 0
+              ? "✅ 錄音完成！共錄製 " + studioState.events.length + " 個音符，按「▶️ 播放錄音」聽聽看！"
+              : "⚠️ 還沒有錄到音符喔，按下「⏺️ 開始錄音」再試一次吧！";
+        }
+        updateStudioButtons();
+      });
+
+      document.getElementById("btn-playback").addEventListener("click", function () {
+        if (studioState.events.length === 0 || studioState.isRecording) return;
+        stopStudioPlayback();
+        studioState.isPlayingBack = true;
+        updateStudioButtons();
+        document.getElementById("studio-status-text").textContent = "🔊 正在回放你的創作曲目...";
+
+        var baseDelay = studioState.events[0].time;
+        var maxDelay = 0;
+
+        for (var i = 0; i < studioState.events.length; i++) {
+          (function (ev) {
+            var delay = Math.max(0, ev.time - baseDelay);
+            if (delay > maxDelay) maxDelay = delay;
+            var tId = setTimeout(function () {
+              playSynthesizedNote(ev.note, 0.55, ev.tone);
+              var targetEl = grandKeyElements[ev.note] || miniKeyElements[ev.note];
+              if (targetEl) {
+                highlightKeyElement(targetEl, 240);
+                spawnParticle(targetEl, getNoteColor(ev.note));
+              }
+            }, delay);
+            studioState.playbackTimers.push(tId);
+          })(studioState.events[i]);
+        }
+
+        var endTimer = setTimeout(function () {
+          studioState.isPlayingBack = false;
+          updateStudioButtons();
+          document.getElementById("studio-status-text").textContent =
+            "✨ 回放完畢！共 " + studioState.events.length + " 個音符，可以再次播放或重新錄製。";
+        }, maxDelay + 650);
+        studioState.playbackTimers.push(endTimer);
+      });
+
+      document.getElementById("btn-clear").addEventListener("click", function () {
+        stopStudioPlayback();
+        studioState.events = [];
+        document.getElementById("studio-count-pill").textContent = "0 個音符";
+        document.getElementById("studio-timer").textContent = "00:00";
+        document.getElementById("studio-status-text").textContent =
+          "🗑️ 已清除錄音・按下「開始錄音」創作新旋律吧！";
+        updateStudioButtons();
+      });
+
+      /* ================= 9. 綁定控制按鈕事件 ================= */
+      document.getElementById("mini-btn-play").addEventListener("click", startMiniAutoPlay);
+      document.getElementById("mini-btn-follow").addEventListener("click", startMiniFollowMode);
+      document.getElementById("mini-btn-stop").addEventListener("click", function () {
+        stopMiniPlayback();
+        document.getElementById("mini-status-banner").textContent = "⏹️ 已停止播放，可以直接彈奏彩虹鋼琴喔！";
+      });
+      document.getElementById("mini-btn-speed").addEventListener("click", function () {
+        miniState.isSlow = !miniState.isSlow;
+        this.textContent = miniState.isSlow ? "🐢 慢速模式" : "🐇 正常速度";
+      });
+
+      document.getElementById("grand-btn-play").addEventListener("click", startGrandAutoPlay);
+      document.getElementById("grand-btn-follow").addEventListener("click", startGrandFollowMode);
+      document.getElementById("grand-btn-stop").addEventListener("click", function () {
+        stopGrandPlayback();
+        document.getElementById("grand-status-banner").textContent = "⏹️ 已停止演奏，可以直接彈奏三個八度大鋼琴！";
+      });
+      document.getElementById("grand-btn-speed").addEventListener("click", function () {
+        grandState.isSlow = !grandState.isSlow;
+        this.textContent = grandState.isSlow ? "🐢 慢速模式" : "🐇 正常速度";
+      });
+      document.getElementById("grand-btn-touch").addEventListener("click", function () {
+        grandState.glideMode = !grandState.glideMode;
+        var grandKbEl = document.getElementById("grand-keyboard");
+        grandKbEl.classList.toggle("glide-mode", grandState.glideMode);
+        this.textContent = grandState.glideMode
+          ? "✨ 滑奏模式（手指滑過連續彈）"
+          : "👆 點按模式（可上下滑頁）";
+      });
+
+      /* ================= 10. 同步初始化所有介面 ================= */
+      renderToneBar();
+      renderMiniSongs();
+      renderMiniKeyboard();
+      updateMiniUI();
+
+      renderGrandSongs();
+      renderGrandKeyboard();
+      updateGrandUI();
+    })();
+  </script>
+</body>
+</html>
